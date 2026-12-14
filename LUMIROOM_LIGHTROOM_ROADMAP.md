@@ -1,6 +1,6 @@
-# LumiRoom Lightroom Feature-Parity Track
+# LumiRoom2 Lightroom Feature-Parity Track
 
-This branch is an isolated development track for expanding LumiRoom toward feature parity with a modern mobile RAW photo editor.
+This branch develops LumiRoom2 as an independent Android photo editor inspired by Lightroom Mobile, targeting broad feature and workflow parity.
 
 ## Branch strategy
 
@@ -63,4 +63,4 @@ For each milestone:
 
 ## First implementation milestone
 
-Audit the current Android entry points, image import flow, editor screen, edit-state model, and export path. Produce a file-level implementation map before making broad UI or processing changes.
+Implement a Lightroom-inspired Android phone library and editor workflow in LumiRoom2, using the existing Rust/egui editor and RAW pipeline. Match the reference interaction patterns with original UI code and assets; validate each screen on-device before claiming parity.
