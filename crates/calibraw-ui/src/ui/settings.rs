@@ -1336,7 +1336,7 @@ impl Settings {
     }
 
     fn show_updates_section(ui: &mut Ui, app: &mut CalibRawApp) {
-        ui.strong(format!("CalibRaw {}", env!("CARGO_PKG_VERSION")));
+        ui.strong(format!("LumiRoom {}", env!("CARGO_PKG_VERSION")));
         if !GITHUB_UPDATE_CHECKS_AVAILABLE {
             ui.small(tr_fmt(
                 "Updates are delivered through {store}.",
@@ -1433,7 +1433,7 @@ impl Settings {
                 let legal_text = format!(
                     "{PROJECT_LICENSE}\n\n{THIRD_PARTY_NOTICES}\n\n{RUST_DEPENDENCY_LICENSES}"
                 );
-                match app.copy_text_to_clipboard("CalibRaw legal notices", &legal_text) {
+                match app.copy_text_to_clipboard("LumiRoom legal notices", &legal_text) {
                     None => ui.ctx().copy_text(legal_text),
                     Some(Ok(())) => calibraw_core::diagnostics::record(
                         "CalibRaw legal notices copied to Android clipboard",
@@ -1471,7 +1471,7 @@ impl Settings {
                 .on_hover_text(tr("Copy the complete diagnostic report."))
                 .clicked()
             {
-                match app.copy_text_to_clipboard("CalibRaw diagnostics", &diagnostic_log) {
+                match app.copy_text_to_clipboard("LumiRoom diagnostics", &diagnostic_log) {
                     None => ui.ctx().copy_text(diagnostic_log.clone()),
                     Some(Ok(())) => calibraw_core::diagnostics::record(
                         "Diagnostic log copied to Android clipboard",
