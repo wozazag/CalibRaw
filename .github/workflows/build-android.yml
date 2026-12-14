@@ -264,11 +264,12 @@ jobs:
             # The offset also puts these codes above the old run-number codes.
             version_code=$((1000000 + $(git rev-list --count HEAD)))
           else
-            # Release variant without a signing config produces an unsigned APK.
+            # Personal test builds are signed after Gradle with a temporary CI key.
+            # This makes the APK installable, but a later run gets a different key.
             gradle_task=assembleRelease
             apk_path="android/app/build/outputs/apk/release/app-release-unsigned.apk"
-            output_name="CalibRaw-unsigned-arm64-v8a.apk"
-            artifact_name="calibraw-android-unsigned-arm64-v8a"
+            output_name="LumiRoom-test-signed-arm64-v8a.apk"
+            artifact_name="lumiroom-android-test-signed-arm64-v8a"
             signing_args=()
             version_code="$GITHUB_RUN_NUMBER"
           fi
@@ -297,6 +298,26 @@ jobs:
           if [ "$CALIBRAW_DISTRIBUTION" != "googleplay" ] && { [ "$GITHUB_REF" = "refs/heads/main" ] || [[ "$GITHUB_REF" == refs/tags/v* ]]; }; then
             "$ANDROID_HOME/build-tools/$CALIBRAW_ANDROID_BUILD_TOOLS_VERSION/apksigner" \
               verify --verbose --print-certs "$APK"
+          elif [ "$CALIBRAW_DISTRIBUTION" != "googleplay" ]; then
+            # Temporary test signing key: no secrets are needed to install this APK.
+            # For durable upgrades, replace this with a user-owned keystore secret.
+            TEST_KEYSTORE="$RUNNER_TEMP/lumiroom-test.keystore"
+            TEST_STORE_PASSWORD="LumiRoom-Test-$GITHUB_RUN_ID"
+            keytool -genkeypair -noprompt \
+              -keystore "$TEST_KEYSTORE" \
+              -storepass "$TEST_STORE_PASSWORD" \
+              -keypass "$TEST_STORE_PASSWORD" \
+              -alias lumiroom-test \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=LumiRoom Test Build"
+            "$ANDROID_HOME/build-tools/$CALIBRAW_ANDROID_BUILD_TOOLS_VERSION/apksigner" \
+              sign --ks "$TEST_KEYSTORE" \
+              --ks-key-alias lumiroom-test \
+              --ks-pass "pass:$TEST_STORE_PASSWORD" \
+              --key-pass "pass:$TEST_STORE_PASSWORD" "$APK"
+            "$ANDROID_HOME/build-tools/$CALIBRAW_ANDROID_BUILD_TOOLS_VERSION/apksigner" \
+              verify --verbose --print-certs "$APK"
+            rm -f "$TEST_KEYSTORE"
           fi
           mkdir -p dist
           cp "$APK" "dist/$output_name"
