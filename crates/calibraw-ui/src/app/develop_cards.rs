@@ -24,15 +24,15 @@ impl DevelopCard {
     pub(crate) const DEFAULT_ORDER: [Self; 11] = [
         Self::CameraProfile,
         Self::Light,
+        Self::Color,
+        Self::ColorMixer,
+        Self::ColorGrading,
+        Self::Effects,
+        Self::Detail,
+        Self::LensCorrections,
         Self::ToneCurve,
         Self::Lut,
-        Self::Color,
-        Self::ColorGrading,
-        Self::Detail,
-        Self::Effects,
-        Self::ColorMixer,
         Self::Calibration,
-        Self::LensCorrections,
     ];
 
     pub(crate) fn label(self) -> &'static str {
