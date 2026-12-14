@@ -15,8 +15,8 @@ const CONTEXT_TAB_GAP: f32 = 4.0;
 impl Sidebar {
     /// Height of Portrait's bottom bars for the current tool: the tools,
     /// and below the sheet in Edit and Masks their tabs.
-    pub(crate) fn portrait_bars_height(app: &CalibRawApp) -> f32 {
-        let tools = Self::portrait_tool_bar_height(app);
+    pub(crate) fn portrait_bars_height(app: &CalibRawApp, width: f32) -> f32 {
+        let tools = Self::portrait_tool_bar_height(app, width);
         if Self::shows_context_tabs(app) {
             tools + moduwu_design::RAIL_CHIP_ROW_HEIGHT
         } else {
@@ -37,8 +37,15 @@ impl Sidebar {
     /// Height of the tool bar: a labelled tool, unless the saved preference
     /// hides labels, and its padding. The context tabs above it are a row of
     /// sideways chips ([`moduwu_design::RAIL_CHIP_ROW_HEIGHT`]).
-    fn portrait_tool_bar_height(app: &CalibRawApp) -> f32 {
-        moduwu_design::rail_item_height(app.preferences.show_develop_navigation_labels, true)
+    fn portrait_tool_labels_visible(app: &CalibRawApp, width: f32) -> bool {
+        // Five destinations share the bottom bar. Below 400 pt, hiding
+        // labels keeps each touch target legible instead of shrinking long
+        // names such as Inpainting to very small text.
+        app.preferences.show_develop_navigation_labels && width >= 400.0
+    }
+
+    fn portrait_tool_bar_height(app: &CalibRawApp, width: f32) -> f32 {
+        moduwu_design::rail_item_height(Self::portrait_tool_labels_visible(app, width), true)
             + 2.0 * BAR_PADDING
     }
 
@@ -54,7 +61,7 @@ impl Sidebar {
     pub(crate) fn show_portrait_bars(ui: &mut Ui, app: &mut CalibRawApp) {
         let rect = ui.max_rect();
         ui.painter().rect_filled(rect, 0.0, ui.visuals().panel_fill);
-        let bar = Self::portrait_tool_bar_height(app);
+        let bar = Self::portrait_tool_bar_height(app, rect.width());
         let tools = Rect::from_min_max(egui::pos2(rect.left(), rect.bottom() - bar), rect.max);
         if Self::shows_context_tabs(app) {
             let tabs = Rect::from_min_max(rect.min, tools.right_top());
@@ -76,8 +83,8 @@ impl Sidebar {
 
     /// The editing tools ([`SidebarTab::EDITING_TOOLS`]) across the bar.
     fn show_mobile_primary_tabs(ui: &mut Ui, app: &mut CalibRawApp) {
-        let show_labels = app.preferences.show_develop_navigation_labels;
         let rect = ui.max_rect().shrink2(egui::vec2(0.0, BAR_PADDING));
+        let show_labels = Self::portrait_tool_labels_visible(app, rect.width());
         let width = rect.width() / SidebarTab::EDITING_TOOLS.len() as f32;
         for (index, tab) in SidebarTab::EDITING_TOOLS.into_iter().enumerate() {
             let item = Rect::from_min_size(
