@@ -21,7 +21,9 @@ const AUTO_ROWS: f32 = 3.0;
 /// Height of a one-line slider row on touch layouts.
 const SLIDER_ROW_HEIGHT: f32 = 48.0;
 /// The largest share of the screen height Edit's automatic height takes.
-const AUTO_MAX_SHARE: f32 = 0.34;
+/// A little more room lets the phone show useful adjustment controls without
+/// requiring a manual sheet drag; `MIN_PHOTO_HEIGHT` still protects the preview.
+const AUTO_MAX_SHARE: f32 = 0.38;
 /// How long the sheet takes to reach the height it rests at, in seconds.
 pub(crate) const SETTLE_ANIMATION: f32 = 0.15;
 /// How far ahead, in seconds, a released drag's speed carries the sheet when
