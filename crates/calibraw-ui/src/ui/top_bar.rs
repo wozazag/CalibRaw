@@ -173,8 +173,8 @@ impl TopBar {
         let toolbar_width = ui.available_width();
         let metrics = moduwu_design::Metrics::of(ui.ctx());
         let tabs = [
-            (AppTab::Library, tr("Library")),
-            (AppTab::Develop, tr("Develop")),
+            (AppTab::Library, tr("Photos")),
+            (AppTab::Develop, tr("Edit")),
         ];
         let minimum = if toolbar_width < TOOLBAR_COMPACT_WIDTH || metrics.density.is_compact() {
             TABS_COMPACT_WIDTH
