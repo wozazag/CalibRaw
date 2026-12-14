@@ -269,7 +269,7 @@ pub(crate) fn show(ui: &mut Ui, app: &mut CalibRawApp, frame: &eframe::Frame) {
         canvas.min,
         egui::vec2(canvas.width(), portrait_top_bar_height(&context)),
     );
-    let bars_height = Sidebar::portrait_bars_height(app);
+    let bars_height = Sidebar::portrait_bars_height(app, canvas.width());
     let bars = Rect::from_min_max(
         egui::pos2(canvas.left(), canvas.bottom() - bars_height),
         canvas.max,
