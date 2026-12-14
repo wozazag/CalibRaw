@@ -669,9 +669,7 @@ fn show_phone_header_row(ui: &mut Ui, app: &mut CalibRawApp, narrow: bool) {
                 } else {
                     moduwu_design::PANEL_TITLE_TEXT_SIZE
                 };
-                let text = egui::RichText::new(&title)
-                    .strong()
-                    .size(title_size);
+                let text = egui::RichText::new(&title).strong().size(title_size);
                 show_header_title(ui, app, text, &title);
             });
         });
