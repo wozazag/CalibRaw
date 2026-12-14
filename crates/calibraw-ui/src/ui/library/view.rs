@@ -661,16 +661,26 @@ fn show_phone_header_row(ui: &mut Ui, app: &mut CalibRawApp, narrow: bool) {
             });
             show_header_controls(ui, app, toolbar_size, narrow, 0.0);
             ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                // The phone library follows the larger, editorial title
-                // hierarchy used by modern mobile photo editors. Desktop
-                // keeps the compact panel-title scale.
-                let title_size = if app.caps().is_mobile() {
-                    22.0
+                // LumiRoom2's phone library uses a compact product wordmark
+                // above the current collection, making the Library feel like
+                // a distinct photo workspace rather than the upstream shell.
+                if app.caps().is_mobile() {
+                    ui.vertical(|ui| {
+                        ui.label(
+                            egui::RichText::new("LumiRoom2")
+                                .size(11.0)
+                                .strong()
+                                .color(ui.visuals().weak_text_color()),
+                        );
+                        let text = egui::RichText::new(&title).strong().size(22.0);
+                        show_header_title(ui, app, text, &title);
+                    });
                 } else {
-                    moduwu_design::PANEL_TITLE_TEXT_SIZE
-                };
-                let text = egui::RichText::new(&title).strong().size(title_size);
-                show_header_title(ui, app, text, &title);
+                    let text = egui::RichText::new(&title)
+                        .strong()
+                        .size(moduwu_design::PANEL_TITLE_TEXT_SIZE);
+                    show_header_title(ui, app, text, &title);
+                }
             });
         });
     });
