@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "CalibRaw"
+rootProject.name = "LumiRoom"
 include(":app")
