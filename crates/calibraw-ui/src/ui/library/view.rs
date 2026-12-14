@@ -1076,7 +1076,9 @@ fn show_thumbnail_grid(
                 // rating controls; the setting shows them on every tile, by
                 // touch too. Selecting, the review badge stays, so a tap
                 // anywhere on the tile selects.
-                let always_details = app.preferences.always_show_thumbnail_details;
+                // Touch devices have no hover state: keep the review controls visible
+                // on phone thumbnails so ratings and Pick/Reject are directly reachable.
+                let always_details = app.preferences.always_show_thumbnail_details || phone;
                 if (pointer_hovers || always_details) && !selecting {
                     if let Some(action) = thumbnail_hover_overlay(
                         ui,
