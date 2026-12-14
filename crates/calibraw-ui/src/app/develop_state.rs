@@ -40,10 +40,10 @@ impl SidebarTab {
     /// summary or Portrait's ⋯ menu.
     pub(crate) const EDITING_TOOLS: [Self; 5] = [
         Self::Adjustments,
-        Self::Masks,
-        Self::Inpainting,
-        Self::Crop,
         Self::Presets,
+        Self::Crop,
+        Self::Inpainting,
+        Self::Masks,
     ];
 
     /// The sidebar header title.
