@@ -214,6 +214,8 @@ pub(crate) struct UiState {
 /// library reloads and imports. Idle where storage is folders.
 pub(crate) struct AndroidState {
     pub(crate) picker_pending: bool,
+    /// The editor view to restore after the asynchronous library picker opens a photo.
+    pub(crate) pending_android_library_view: Option<KeptView>,
     /// AI results being copied into the linked folder of their photo.
     pub(crate) companion_publishes: Vec<(
         crate::sidecar::PhotoCompanion,
