@@ -14,10 +14,10 @@ const HANDLE_STRIP_HEIGHT: f32 = 16.0;
 /// The photo height the tallest sheet leaves below the top bar, where the
 /// screen has room for it.
 const MIN_PHOTO_HEIGHT: f32 = 160.0;
-/// The slider rows Edit's automatic height shows below its header: few, to
-/// leave the photo room. Every tab's sheet reaches at least as high as that
-/// one.
-const AUTO_ROWS: f32 = 3.0;
+/// The slider rows Edit's automatic height shows below its header. Four
+/// rows make the first adjustment controls easier to reach without opening
+/// the sheet manually; the photo's minimum height still takes priority.
+const AUTO_ROWS: f32 = 4.0;
 /// Height of a one-line slider row on touch layouts.
 const SLIDER_ROW_HEIGHT: f32 = 48.0;
 /// The largest share of the screen height Edit's automatic height takes.
