@@ -365,10 +365,15 @@ impl TopBar {
             // leaves it no room beside them.
             let edge = Self::icon_edge(ui).x;
             let history = 3.0 * (edge + ui.spacing().item_spacing.x);
+            // Compare is a first-class portrait action beside Export, so
+            // reserve its icon and compact options caret before deciding
+            // whether Export can keep its text label.
+            let compare = edge * 1.5 + ui.spacing().item_spacing.x;
             let label_width = moduwu_design::labelled_icon_button_width(ui, tr("Export"));
-            let labelled =
-                ui.available_width() - history >= label_width + ui.spacing().item_spacing.x;
+            let labelled = ui.available_width() - history - compare
+                >= label_width + ui.spacing().item_spacing.x;
             Self::show_export_button(ui, app, labelled);
+            Self::show_compare_toggle(ui, app, false);
             app.show_background_tasks(ui);
             if app.save_status() == SaveStatus::Failed {
                 Self::show_save_status(ui, app);
