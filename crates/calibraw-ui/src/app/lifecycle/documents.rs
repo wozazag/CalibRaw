@@ -38,6 +38,9 @@ impl CalibRawApp {
 
         self.prepare_android_develop_loading_thumbnail(uri);
 
+        // Android opens library documents asynchronously through the platform picker.
+        // Carry the current zoom and pan across that boundary just like desktop filmstrip switches.
+        self.android.pending_android_library_view = self.preview.kept_view();
         self.export.android_batch_load_pending = false;
         match self.platform.open_library_document(uri, display_name) {
             Ok(()) => {
@@ -49,10 +52,20 @@ impl CalibRawApp {
                 );
             }
             Err(error) => {
+                self.android.pending_android_library_view = None;
                 self.develop_ui.loading_thumbnail.clear();
                 self.report_error(ErrorKind::OpenPhoto, error);
             }
         }
+    }
+
+    pub(super) fn open_document_at_view(
+        &mut self,
+        source: DocumentSource,
+        view: Option<KeptView>,
+        frame: &eframe::Frame,
+    ) {
+        self.start_document_load(source, None, view, frame);
     }
 
     pub(crate) fn reload_android_library_document_after_reset(
