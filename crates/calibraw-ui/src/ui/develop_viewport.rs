@@ -3,6 +3,7 @@
 
 use crate::app::{canvas_gesture, CalibRawApp, SidebarTab};
 use crate::i18n::tr;
+use crate::ui::develop::Develop;
 use crate::ui::sidebar::{ContextBar, Sidebar};
 use crate::ui::top_bar::TopBar;
 use eframe::egui::{self, Color32, ColorImage, Rect, Sense, TextureHandle, TextureOptions, Ui};
@@ -330,13 +331,20 @@ pub(crate) fn show(ui: &mut Ui, app: &mut CalibRawApp, frame: &eframe::Frame) {
         egui::pos2(canvas.left(), top.bottom().min(sheet.top())),
         egui::pos2(canvas.right(), sheet.top()),
     );
-    let compare = compare_rect(exposed, Sidebar::shows_mask_list(app));
-    crate::ui::preview::remember_exposed_canvas(&context, exposed);
+    // Phones use the same photo strip as the docked editor, but overlay it
+    // above the tool sheet so the photo and its controls remain reachable.
+    let strip_height = Develop::filmstrip_height(&context);
+    let filmstrip_rect = (app.develop_ui.filmstrip_open
+        && exposed.height() >= MIN_PHOTO_HEIGHT + strip_height)
+        .then(|| exposed.with_min_y(exposed.bottom() - strip_height));
+    let photo_canvas = filmstrip_rect.map_or(exposed, |strip| exposed.with_max_y(strip.top()));
+    let compare = compare_rect(photo_canvas, Sidebar::shows_mask_list(app));
+    crate::ui::preview::remember_exposed_canvas(&context, photo_canvas);
     crate::ui::preview::remember_photo_control(&context, compare);
     // Nothing floats over the photo here; forget the docked arrangement's.
     crate::ui::preview::remember_mask_list(&context, None);
-    Sidebar::show_ai_update_on_photo(&context, app, frame, exposed);
-    Sidebar::show_remove_draft_on_photo(&context, app, frame, exposed);
+    Sidebar::show_ai_update_on_photo(&context, app, frame, photo_canvas);
+    Sidebar::show_remove_draft_on_photo(&context, app, frame, photo_canvas);
 
     let top_background = if transparency(app) {
         TopBackground::Shade
@@ -375,12 +383,13 @@ pub(crate) fn show(ui: &mut Ui, app: &mut CalibRawApp, frame: &eframe::Frame) {
         top.bottom()
     };
     let mut photo_bottom = bars.top() - photo_reserve;
+    photo_bottom = photo_bottom.min(photo_canvas.bottom());
     if let (PhotoPlacement::AboveSheet, Some(compare)) = (placement, compare) {
         // Crop's corner handles stay clear of Compare, which takes taps.
         photo_bottom = photo_bottom.min(compare.top());
     }
     let mut photo = Rect::from_x_y_ranges(
-        exposed.x_range(),
+        photo_canvas.x_range(),
         photo_top.min(photo_bottom)..=photo_bottom,
     );
     if under_surfaces {
@@ -390,10 +399,37 @@ pub(crate) fn show(ui: &mut Ui, app: &mut CalibRawApp, frame: &eframe::Frame) {
         let overflow = photo.width() / app.preview_photo_aspect() - photo.height();
         photo.max.y += overflow.clamp(0.0, see_through_depth(height));
     }
-    app.show_preview(ui, frame, Some(exposed), Some(photo));
+    app.show_preview(ui, frame, Some(photo_canvas), Some(photo));
+    if let Some(strip) = filmstrip_rect {
+        show_phone_filmstrip(&context, app, frame, strip);
+    }
+    // Keep the toggle at the photo edge, above the strip when it is open.
+    Develop::show_filmstrip_toggle(&context, app, photo_canvas);
     if let Some(compare) = compare {
         show_compare(&context, app, compare);
     }
+}
+
+/// Draws the shared Library filmstrip as a bottom overlay on the phone photo.
+fn show_phone_filmstrip(
+    context: &egui::Context,
+    app: &mut CalibRawApp,
+    frame: &eframe::Frame,
+    rect: Rect,
+) {
+    egui::Area::new(egui::Id::new("phone-develop-filmstrip"))
+        .order(egui::Order::Middle)
+        .fixed_pos(rect.min)
+        .movable(false)
+        .constrain(false)
+        .show(context, |ui| {
+            ui.set_min_size(rect.size());
+            ui.set_max_size(rect.size());
+            ui.set_clip_rect(rect);
+            ui.painter()
+                .rect_filled(rect, 0.0, app.preview_backdrop_color());
+            Develop::show_filmstrip(ui, app, frame);
+        });
 }
 
 /// Whether the photo is placed under the Portrait top bar and the sheet's
