@@ -418,9 +418,10 @@ impl CalibRawApp {
                     delete_after_decode: document.delete_after_decode,
                     raw_fd_guard: document.raw_fd_guard,
                 };
+                let kept_view = self.android.pending_android_library_view.take();
                 match self.android.pending_android_profile_reload.take() {
                     Some(reload) => self.reopen_with_camera_profile(source, reload, frame),
-                    None => self.open_document(source, frame),
+                    None => self.open_document_at_view(source, kept_view, frame),
                 }
 
                 if self.develop.load_receiver.is_none() {
@@ -483,6 +484,7 @@ impl CalibRawApp {
                 }
             }
             crate::platform::PickerResult::Cancelled => {
+                self.android.pending_android_library_view = None;
                 self.develop_ui.loading_thumbnail.clear();
                 self.android.pending_android_profile_reload = None;
                 let was_reset_reload =
@@ -506,6 +508,7 @@ impl CalibRawApp {
                 }
             }
             crate::platform::PickerResult::Failed(error) => {
+                self.android.pending_android_library_view = None;
                 self.develop_ui.loading_thumbnail.clear();
                 let was_profile_reload =
                     self.android.pending_android_profile_reload.take().is_some();
