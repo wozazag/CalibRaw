@@ -333,7 +333,7 @@ pub(crate) fn show(ui: &mut Ui, app: &mut CalibRawApp, frame: &eframe::Frame) {
     );
     // Phones use the same photo strip as the docked editor, but overlay it
     // above the tool sheet so the photo and its controls remain reachable.
-    let strip_height = Develop::filmstrip_height(&context);
+    let strip_height = crate::ui::develop::filmstrip_height(&context);
     let filmstrip_rect = (app.develop_ui.filmstrip_open
         && exposed.height() >= MIN_PHOTO_HEIGHT + strip_height)
         .then(|| exposed.with_min_y(exposed.bottom() - strip_height));
